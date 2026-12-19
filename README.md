@@ -9,15 +9,26 @@ models, and `moon` runs it on your computer and writes a standard glTF model.
 A folder of photos and one prompt, built by Claude Fable 5.2 in 25 minutes.
 [Open the model in your browser](https://moonomat.com/view/?url=https://github.com/moonomat/moon-examples/blob/main/examples/plywood-lounge-chair.moons).
 
+## What it is for
+
+Moon is parametric 3D modeling as code. Every model is a text file with named
+parameters, so a change is an edit and a rebuild, not a new generation.
+
+- **Good at** things with dimensions: furniture, products, buildings and rooms,
+  mechanical parts, props for games and three.js scenes. Computed shapes too,
+  such as trees and terrain.
+- **You get** meshes in meters with materials, as `.glb`, which Blender, game
+  engines and web viewers open. `moon export` also writes `.usdz`, `.3mf` and `.stl`.
+  There is no STEP export.
+- **Not for** characters or creatures.
+
 ## Install
 
 ```sh
 npm install -g @moonomat/moon
-moon login
 ```
 
-`moon login` opens your browser to sign in with a free Moonomat account, once per
-computer. You need Node.js 22.12 or newer, and Google Chrome for `moon render`.
+You need Node.js 22.12 or newer, and Google Chrome for `moon render`.
 
 To run without installing, use `npx @moonomat/moon` wherever this page says
 `moon`. It starts more slowly. Use it this way too if you have moonrepo, an
@@ -36,9 +47,36 @@ The agent learns Moon from `moon get-started`, writes the model, runs it, compar
 renders with your photos and fixes what differs. The chair above took 25 minutes. You get a
 `.moon` file with parameters you can change, and a `.glb` that opens in any 3D tool.
 
-Run `moon login` yourself first, the agent cannot sign in for you. For regular use, tell
-the agent about `moon` in its instructions file, such as `AGENTS.md`. In Codex, the sandbox
-has to allow network access and writes to `~/.cache/moonomat` and `~/.config/moonomat`.
+This works with any coding agent that can run commands, such as Claude Code or
+Codex. There is no MCP server or plugin to set up: the agent calls `moon` like any
+other command. For regular use, tell the agent about `moon` in its instructions
+file, such as `AGENTS.md`. In Codex, the sandbox has to allow network access and
+writes to `~/.cache/moonomat`.
+
+### How the agent checks its work
+
+The agent does not have to guess whether a model came out right:
+
+- `moon run --summary` reports facts about the result: its size, whether its
+  solids are closed, its triangle count and materials, and every error with a code.
+- `moon render --multi-view` gives it a picture of the model from nine sides.
+- `moon check` finds parts that nothing holds up, surfaces that flicker and
+  inside-out faces.
+- `moon compare` and `moon overlay` measure the model against a reference model
+  or a photo.
+
+When a model is slow to build, `moon profile` shows where the time goes.
+
+## See it, change it, share it
+
+A `.glb` opens in any 3D tool. To keep the model parametric, open it in
+[Moonomat](https://moonomat.com/edit/) in your browser: `moon pack` turns a
+folder with a `main.moon` into one file, and **Import Moon bundle** opens it
+there. Then you can
+
+- turn it around in 3D and change its parameters with sliders
+- share it as a link that opens in the browser, with the sliders
+- embed it in your own web page, or view it in AR on a phone that supports it
 
 ## Write Moon by hand
 
@@ -81,10 +119,12 @@ This writes the model to `can.moon.glb` and a 3×3 grid of views to
 | `moon render <file>` | Renders a Moon file or glTF model to an image. |
 | `moon check <file>` | Finds physical and visual defects in a model. |
 | `moon compare <file> --target <reference>` | Scores how closely a model matches a reference model. |
+| `moon overlay <file> --photo <image>` | Draws a model's edges over a photo of the real thing, from a camera you describe. |
+| `moon profile <file>` | Runs a Moon file without the cache and reports where its time goes. |
+| `moon export <file> --as <format>` | Converts a Moon file or `.glb` for other apps: `usdz`, `3mf` or `stl`. |
 | `moon pack <folder>` | Packs a folder of Moon files and assets into one bundle file. |
 | `moon spec <section>` | Prints a section of the Moon reference. |
 | `moon get-started` | Prints an introduction to Moon and the index of its reference. |
-| `moon login` | Signs in to your Moonomat account. |
 
 `moon <command> --help` lists the options of each command.
 
